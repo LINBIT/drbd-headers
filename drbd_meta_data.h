@@ -51,7 +51,11 @@ struct meta_data_on_disk_9 {
 	be_u32 al_stripes;
 	be_u32 al_stripe_size_4k;
 
-	be_u32 reserved_u32[2];
+	/* The newest history_ordered entries of history_uuids are current UUIDs
+	 * this node left, in that order. Valid only with DRBD_MDFF_HISTORY_ORDERED.
+	 */
+	be_u32 history_ordered;
+	be_u32 reserved_u32[1];
 
 	struct peer_dev_md_on_disk_9 peers[DRBD_PEERS_MAX];
 	be_u64 history_uuids[HISTORY_UUIDS];

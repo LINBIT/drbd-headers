@@ -512,6 +512,12 @@ struct p_protocol {
 #define UUID_FLAG_HAS_UNALLOC         ((u64)1 << 12) /* highest byte contains index of not allocated bitmap uuid */
 #define UUID_FLAG_BITMAP_AUTHORITATIVE ((u64)1 << 13) /* my out-of-sync bits toward you were set for blocks you lack, not by a resync or an invalidate; protocol 125 */
 
+/* Six bits: how many of the newest history UUIDs in this packet are current
+ * UUIDs the sender left, in that order. A sender that does not know sends 0.
+ */
+#define UUID_FLAG_HISTORY_ORDERED_SHIFT 48
+#define UUID_FLAG_HISTORY_ORDERED_MASK ((u64)0x3f << UUID_FLAG_HISTORY_ORDERED_SHIFT)
+
 #define UUID_FLAG_UNALLOC_SHIFT       56
 #define UUID_FLAG_UNALLOC_MASK        ((u64)0xff << UUID_FLAG_UNALLOC_SHIFT)
 

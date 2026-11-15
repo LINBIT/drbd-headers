@@ -352,6 +352,8 @@ enum drbd_state_rv {
 /* Meta data feature flags */
 #define DRBD_MDFF_DIVERGENCE_BITMAP (1ULL << 0)
 #define DRBD_MDFF_BITMAP_AUTHORITATIVE (1ULL << 1) /* MDF_PEER_BITMAP_AUTHORITATIVE is maintained */
+/* Bit 2 (DRBD_MDFF_CBT) is in use on the drbd-9.3 line. */
+#define DRBD_MDFF_HISTORY_ORDERED (1ULL << 3) /* history_ordered is maintained */
 
 enum mdf_flag {
 	MDF_CONSISTENT =	1 << 0,
