@@ -327,6 +327,7 @@ enum drbd_state_rv {
 #define DRBD_MDFF_DIVERGENCE_BITMAP (1ULL << 0)
 #define DRBD_MDFF_BITMAP_AUTHORITATIVE (1ULL << 1) /* MDF_PEER_BITMAP_AUTHORITATIVE is maintained */
 #define DRBD_MDFF_CBT (1ULL << 2) /* struct cbt_bookmark_on_disk_9 is maintained */
+#define DRBD_MDFF_HISTORY_ORDERED (1ULL << 3) /* history_ordered is maintained */
 
 /* Flags of the changed block tracking bookmark in the meta data */
 #define CBT_BOOKMARK_IN_USE	(1U << 0)
