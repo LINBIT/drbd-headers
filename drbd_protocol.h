@@ -438,6 +438,11 @@ struct p_rs_req {
  */
 #define DRBD_FF_RECONCILE_PRIMARY 4096
 
+/* Accepts struct p_twopc_request and struct p_twopc_reply of any length
+ * from TWOPC_*_V2_SIZE up to DRBD_TWOPC_MAX_SIZE, and merges or_merged[].
+ */
+#define DRBD_FF_2PC_V3 (1 << 15)
+
 struct p_connection_features {
 	__be32 protocol_min;
 	__be32 feature_flags;
@@ -688,6 +693,9 @@ struct p_twopc_request {
 			};
 		};
 	} __packed;
+	/* Fields appended here are set by the initiator and forwarded unchanged;
+	 * 0 must mean "not sent".
+	 */
 } __packed;
 
 #define TWOPC_HAS_FLAGS     0x80000000 /* For packet dissectors */
@@ -709,7 +717,19 @@ struct p_twopc_reply {
 			__be64 max_possible_size;
 		};
 	};
+	/* Each node ORs these words over its own bits and all replies it receives,
+	 * whether it knows their meaning or not; 0 must mean "unknown".
+	 */
+	__be64 or_merged[8];
+	/* Fields appended here are the replying node's own; 0 must mean "not sent". */
 } __packed;
+
+/* Without DRBD_FF_2PC_V3 both packets have exactly their V2 size. With it,
+ * the receiver zero-fills fields it did not receive and ignores unknown bytes.
+ */
+#define TWOPC_REQUEST_V2_SIZE 36
+#define TWOPC_REPLY_V2_SIZE 32
+#define DRBD_TWOPC_MAX_SIZE 512
 
 struct p_drbd06_param {
 	__be64 size;
