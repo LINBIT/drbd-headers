@@ -731,6 +731,11 @@ struct p_twopc_reply {
 #define TWOPC_REPLY_V2_SIZE 32
 #define DRBD_TWOPC_MAX_SIZE 512
 
+/* or_merged[] word: a node's bit, set once its disks are Outdated or
+ * Inconsistent and that is on disk
+ */
+#define TWOPC_OR_OUTDATED_NODES 0
+
 struct p_drbd06_param {
 	__be64 size;
 	__be32 state;
