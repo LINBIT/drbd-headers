@@ -3,7 +3,9 @@
  * Copyright (C) 2014, LINBIT HA-Solutions GmbH.
  */
 
+#ifdef __KERNEL__
 #include <linux/kernel.h>
+#endif
 #include <linux/drbd.h>
 #include "drbd_strings.h"
 #include "drbd_protocol.h"
