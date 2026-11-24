@@ -696,6 +696,11 @@ struct p_twopc_request {
 	/* Fields appended here are set by the initiator and forwarded unchanged;
 	 * 0 must mean "not sent".
 	 */
+	/* The initiator ends a resync on volume vnr and takes this disk state
+	 * (enum drbd_disk_state); every node regards it as possibly in that state
+	 * from its YES on.
+	 */
+	__be32 resync_end_disk_state;
 } __packed;
 
 #define TWOPC_HAS_FLAGS     0x80000000 /* For packet dissectors */
