@@ -379,4 +379,19 @@ struct windrbd_minor_mount_point {
 
 #define IOCTL_WINDRBD_ROOT_BUS_DEVICE_IS_WORKING CTL_CODE(WINDRBD_ROOT_DEVICE_TYPE, 24, METHOD_BUFFERED, FILE_ANY_ACCESS)
 
+/* Return the netlink family in use ("drbd", "drbd2")
+ *
+ * Input: none
+ * Output: a '\0' terminated char[GENL_NAMSIZ] containing the family name.
+ * (currently "drbd" or "drbd2")
+ *
+ * Starting with WinDRBD 1.2.15 (DRBD 9.3.5) there is a new netlink
+ * protocol (called 'family'). DRBD utils (drbdsetup) has to know
+ * which protocol the kernel driver supports, since they are
+ * incompatible. We have to support the old protocol for DRBD 9.2
+ * based builds.
+ */
+
+#define IOCTL_WINDRBD_ROOT_GET_NETLINK_FAMILY_NAME CTL_CODE(WINDRBD_ROOT_DEVICE_TYPE, 25, METHOD_BUFFERED, FILE_ANY_ACCESS)
+
 #endif
