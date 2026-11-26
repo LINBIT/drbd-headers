@@ -103,6 +103,8 @@ enum {
 	DRBD_NLGRP_EVENTS,
 };
 
+extern const struct genl_multicast_group drbd_nl_mcgrps[1];
+
 #include <linux/drbd_nl_types.h>
 
 int drbd_cfg_reply_to_skb(struct sk_buff *skb, struct drbd_nl_cfg_reply *s);

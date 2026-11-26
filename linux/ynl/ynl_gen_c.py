@@ -3071,12 +3071,21 @@ def print_kernel_mcgrp_hdr(family, cw):
     cw.block_end(';')
     cw.nl()
 
+    # Like the op table: without a generated family struct, the hand-written
+    # one references the groups, so export them instead of leaving a static
+    # array nothing uses.
+    if not kernel_can_gen_family_struct(family):
+        n = len(family.mcgrps['list'])
+        cw.p(f"extern const struct genl_multicast_group {family.c_name}_nl_mcgrps[{n}];")
+        cw.nl()
+
 
 def print_kernel_mcgrp_src(family, cw):
     if not family.mcgrps['list']:
         return
 
-    cw.block_start('static const struct genl_multicast_group ' + family.c_name + '_nl_mcgrps[] =')
+    qual = 'static const' if kernel_can_gen_family_struct(family) else 'const'
+    cw.block_start(f'{qual} struct genl_multicast_group {family.c_name}_nl_mcgrps[] =')
     for grp in family.mcgrps['list']:
         name = grp['name']
         grp_id = c_upper(f"{family.ident_name}-nlgrp-{name}")

@@ -689,7 +689,7 @@ const struct genl_ops drbd_nl_ops[42] = {
 	},
 };
 
-static const struct genl_multicast_group drbd_nl_mcgrps[] = {
+const struct genl_multicast_group drbd_nl_mcgrps[] = {
 	[DRBD_NLGRP_EVENTS] = { "events", },
 };
 
