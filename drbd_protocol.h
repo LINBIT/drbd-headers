@@ -157,24 +157,24 @@ enum drbd_packet {
  * regardless of 32 or 64 bit arch!
  */
 struct p_header80 {
-	uint32_t magic;
-	uint16_t command;
-	uint16_t length;	/* bytes of data after this header */
+	__be32 magic;
+	__be16 command;
+	__be16 length;	/* bytes of data after this header */
 } __packed;
 
 /* Header for big packets, Used for data packets exceeding 64kB */
 struct p_header95 {
-	uint16_t magic;	/* use DRBD_MAGIC_BIG here */
-	uint16_t command;
-	uint32_t length;
+	__be16 magic;	/* use DRBD_MAGIC_BIG here */
+	__be16 command;
+	__be32 length;
 } __packed;
 
 struct p_header100 {
-	uint32_t magic;
-	uint16_t volume;
-	uint16_t command;
-	uint32_t length;
-	uint32_t pad;
+	__be32 magic;
+	__be16 volume;
+	__be16 command;
+	__be32 length;
+	__be32 pad;
 } __packed;
 
 /* These defines must not be changed without changing the protocol version.
@@ -199,20 +199,20 @@ struct p_header100 {
  */
 
 struct p_data {
-	uint64_t sector;    /* 64 bits sector number */
+	__be64 sector;    /* 64 bits sector number */
 	uint64_t block_id;  /* to identify the request in protocol B&C */
-	uint32_t seq_num;
-	uint32_t dp_flags;
+	__be32 seq_num;
+	__be32 dp_flags;
 } __packed;
 
 struct p_trim {
 	struct p_data p_data;
-	uint32_t size;	/* == bio->bi_size */
+	__be32 size;	/* == bio->bi_size */
 } __packed;
 
 struct p_wsame {
 	struct p_data p_data;
-	uint32_t size;     /* == bio->bi_size */
+	__be32 size;     /* == bio->bi_size */
 } __packed;
 
 /*
@@ -235,20 +235,20 @@ struct p_wsame {
  *   P_RS_DAGTAG_UNREACHABLE
  */
 struct p_block_ack {
-	uint64_t sector;
+	__be64 sector;
 	uint64_t block_id;
-	uint32_t blksize;
-	uint32_t seq_num;
+	__be32 blksize;
+	__be32 seq_num;
 } __packed;
 
 /* For P_OV_RESULT_ID. */
 struct p_ov_result {
-	uint64_t sector;
+	__be64 sector;
 	uint64_t block_id;
-	uint32_t blksize;
-	uint32_t seq_num;
-	uint32_t result;
-	uint32_t pad;
+	__be32 blksize;
+	__be32 seq_num;
+	__be32 result;
+	__be32 pad;
 } __packed;
 
 enum ov_result {
@@ -258,9 +258,9 @@ enum ov_result {
 };
 
 struct p_block_req_common {
-	uint64_t sector;
+	__be64 sector;
 	uint64_t block_id;
-	uint32_t blksize;
+	__be32 blksize;
 } __packed;
 
 /*
@@ -276,13 +276,13 @@ struct p_block_req {
 	/* Allow fields to be addressed directly or via req_common. */
 	union {
 		struct {
-			uint64_t sector;
+			__be64 sector;
 			uint64_t block_id;
-			uint32_t blksize;
+			__be32 blksize;
 		} __packed;
 		struct p_block_req_common req_common;
 	};
-	uint32_t pad;	/* to multiple of 8 Byte */
+	__be32 pad;	/* to multiple of 8 Byte */
 } __packed;
 
 /*
@@ -296,8 +296,8 @@ struct p_block_req {
  */
 struct p_rs_req {
 	struct p_block_req_common req_common;
-	uint32_t dagtag_node_id;
-	uint64_t dagtag;
+	__be32 dagtag_node_id;
+	__be64 dagtag;
 } __packed;
 
 /* supports TRIM/DISCARD on the "wire" protocol */
@@ -416,59 +416,59 @@ struct p_rs_req {
 #define DRBD_FF_RECONCILE_PRIMARY (1 << 12)
 
 struct p_connection_features {
-	uint32_t protocol_min;
-	uint32_t feature_flags;
-	uint32_t protocol_max;
-	uint32_t sender_node_id;
-	uint32_t receiver_node_id;
+	__be32 protocol_min;
+	__be32 feature_flags;
+	__be32 protocol_max;
+	__be32 sender_node_id;
+	__be32 receiver_node_id;
 
 	/* should be more than enough for future enhancements
 	 * for now, feature_flags and the reserved array shall be zero.
 	 */
 
-	uint32_t _pad;
-	uint64_t reserved[6];
+	__be32 _pad;
+	__be64 reserved[6];
 } __packed;
 
 struct p_barrier {
 	uint32_t barrier;	/* barrier number _handle_ only */
-	uint32_t pad;	/* to multiple of 8 Byte */
+	__be32 pad;	/* to multiple of 8 Byte */
 } __packed;
 
 struct p_barrier_ack {
 	uint32_t barrier;
-	uint32_t set_size;
+	__be32 set_size;
 } __packed;
 
 struct p_confirm_stable {
 	uint64_t oldest_block_id;
 	uint64_t youngest_block_id;
-	uint32_t set_size;
-	uint32_t pad; /* to multiple of 8 Byte */
+	__be32 set_size;
+	__be32 pad; /* to multiple of 8 Byte */
 } __packed;
 
 struct p_rs_param {
-	uint32_t resync_rate;
+	__be32 resync_rate;
 
 	      /* Since protocol version 88 and higher. */
 	char verify_alg[];
 } __packed;
 
 struct p_rs_param_89 {
-	uint32_t resync_rate;
+	__be32 resync_rate;
         /* protocol version 89: */
 	char verify_alg[SHARED_SECRET_MAX];
 	char csums_alg[SHARED_SECRET_MAX];
 } __packed;
 
 struct p_rs_param_95 {
-	uint32_t resync_rate;
+	__be32 resync_rate;
 	char verify_alg[SHARED_SECRET_MAX];
 	char csums_alg[SHARED_SECRET_MAX];
-	uint32_t c_plan_ahead;
-	uint32_t c_delay_target;
-	uint32_t c_fill_target;
-	uint32_t c_max_rate;
+	__be32 c_plan_ahead;
+	__be32 c_delay_target;
+	__be32 c_fill_target;
+	__be32 c_max_rate;
 } __packed;
 
 enum drbd_conn_flags {
@@ -477,12 +477,12 @@ enum drbd_conn_flags {
 };
 
 struct p_protocol {
-	uint32_t protocol;
-	uint32_t after_sb_0p;
-	uint32_t after_sb_1p;
-	uint32_t after_sb_2p;
-	uint32_t conn_flags;
-	uint32_t two_primaries;
+	__be32 protocol;
+	__be32 after_sb_0p;
+	__be32 after_sb_1p;
+	__be32 after_sb_2p;
+	__be32 conn_flags;
+	__be32 two_primaries;
 
               /* Since protocol version 87 and higher. */
 	char integrity_alg[];
@@ -515,44 +515,44 @@ struct p_protocol {
 #define UUID_FLAG_UNALLOC_MASK        ((u64)0xff << UUID_FLAG_UNALLOC_SHIFT)
 
 struct p_uuids {
-	uint64_t current_uuid;
-	uint64_t bitmap_uuid;
-	uint64_t history_uuids[HISTORY_UUIDS_V08];
-	uint64_t dirty_bits;
-	uint64_t uuid_flags;
+	__be64 current_uuid;
+	__be64 bitmap_uuid;
+	__be64 history_uuids[HISTORY_UUIDS_V08];
+	__be64 dirty_bits;
+	__be64 uuid_flags;
 } __packed;
 
 struct p_uuids110 {
-	uint64_t current_uuid;
-	uint64_t dirty_bits;
-	uint64_t uuid_flags;
-	uint64_t node_mask; /* weak_nodes when UUID_FLAG_NEW_DATAGEN is set ;
+	__be64 current_uuid;
+	__be64 dirty_bits;
+	__be64 uuid_flags;
+	__be64 node_mask; /* weak_nodes when UUID_FLAG_NEW_DATAGEN is set ;
 			       authoritative nodes when UUID_FLAG_STABLE not set */
 
-	uint64_t bitmap_uuids_mask; /* non zero bitmap UUIDS for these nodes */
-	uint64_t other_uuids[]; /* the first hweight(bitmap_uuids_mask) slots carry bitmap uuids.
+	__be64 bitmap_uuids_mask; /* non zero bitmap UUIDS for these nodes */
+	__be64 other_uuids[]; /* the first hweight(bitmap_uuids_mask) slots carry bitmap uuids.
 				    The node with the lowest node_id first.
 				    The remaining slots carry history uuids */
 } __packed;
 
 struct p_current_uuid {
-	uint64_t uuid;
-	uint64_t weak_nodes;
+	__be64 uuid;
+	__be64 weak_nodes;
 } __packed;
 
 struct p_uuid {
-	uint64_t uuid;
+	__be64 uuid;
 } __packed;
 
 /* optional queue_limits if (agreed_features & DRBD_FF_WSAME)
  * see also struct queue_limits, as of late 2015 */
 struct o_qlim {
 	/* we don't need it yet, but we may as well communicate it now */
-	uint32_t physical_block_size;
+	__be32 physical_block_size;
 
 	/* so the original in struct queue_limits is unsigned short,
 	 * but I'd have to put in padding anyways. */
-	uint32_t logical_block_size;
+	__be32 logical_block_size;
 
 	/* One incoming bio becomes one DRBD request,
 	 * which may be translated to several bio on the receiving side.
@@ -560,9 +560,9 @@ struct o_qlim {
 	 */
 
 	/* various IO hints may be useful with "diskless client" setups */
-	uint32_t alignment_offset;
-	uint32_t io_min;
-	uint32_t io_opt;
+	__be32 alignment_offset;
+	__be32 io_min;
+	__be32 io_opt;
 
 	/* We may need to communicate integrity stuff at some point,
 	 * but let's not get ahead of ourselves. */
@@ -579,65 +579,65 @@ struct o_qlim {
 } __packed;
 
 struct p_sizes {
-	uint64_t d_size;  /* size of disk */
-	uint64_t u_size;  /* user requested size */
-	uint64_t c_size;  /* current exported size */
-	uint32_t max_bio_size;  /* Maximal size of a BIO */
-	uint16_t queue_order_type;  /* not yet implemented in DRBD*/
-	uint16_t dds_flags; /* use enum dds_flags here. */
+	__be64 d_size;  /* size of disk */
+	__be64 u_size;  /* user requested size */
+	__be64 c_size;  /* current exported size */
+	__be32 max_bio_size;  /* Maximal size of a BIO */
+	__be16 queue_order_type;  /* not yet implemented in DRBD*/
+	__be16 dds_flags; /* use enum dds_flags here. */
 
 	/* optional queue_limits if (agreed_features & DRBD_FF_WSAME) */
 	struct o_qlim qlim[];
 } __packed;
 
 struct p_state {
-	uint32_t state;
+	__be32 state;
 } __packed;
 
 struct p_req_state {
-	uint32_t mask;
-	uint32_t val;
+	__be32 mask;
+	__be32 val;
 } __packed;
 
 struct p_req_state_reply {
-	uint32_t retcode;
+	__be32 retcode;
 } __packed;
 
 struct p_twopc_request {
-	uint32_t tid;  /* transaction identifier */
+	__be32 tid;  /* transaction identifier */
 	union {
 		struct { /* when DRBD_FF_2PC_V2 is set */
-			uint32_t flags;
-			uint16_t _pad;
+			__be32 flags;
+			__be16 _pad;
 			int8_t  s8_initiator_node_id;  /* initiator of the transaction */
 			int8_t  s8_target_node_id;  /* target of the transaction (or -1) */
 		};
 		struct { /* original packet version */
-			uint32_t u32_initiator_node_id;  /* initiator of the transaction */
-			uint32_t u32_target_node_id;  /* target of the transaction (or -1) */
+			__be32 u32_initiator_node_id;  /* initiator of the transaction */
+			__be32 u32_target_node_id;  /* target of the transaction (or -1) */
 		};
 	};
-	uint64_t nodes_to_reach;
+	__be64 nodes_to_reach;
 	union {
 		union { /* TWOPC_STATE_CHANGE */
 			struct {    /* P_TWOPC_PREPARE */
-				uint64_t _compat_pad;
-				uint32_t mask;
-				uint32_t val;
+				__be64 _compat_pad;
+				__be32 mask;
+				__be32 val;
 			};
 			struct { /* P_TWOPC_COMMIT */
-				uint64_t primary_nodes;
-				uint64_t reachable_nodes; /* when TWOPC_HAS_RECHABLE flag is set */
+				__be64 primary_nodes;
+				__be64 reachable_nodes; /* when TWOPC_HAS_RECHABLE flag is set */
 			};
 		};
 		union {	 /* TWOPC_RESIZE */
 			struct {    /* P_TWOPC_PREP_RSZ */
-				uint64_t user_size;
-				uint16_t dds_flags;
+				__be64 user_size;
+				__be16 dds_flags;
 			};
 			struct {    /* P_TWOPC_COMMIT	*/
-				uint64_t diskful_primary_nodes;
-				uint64_t exposed_size;
+				__be64 diskful_primary_nodes;
+				__be64 exposed_size;
 			};
 		};
 	};
@@ -648,36 +648,36 @@ struct p_twopc_request {
 #define TWOPC_PRI_INCAPABLE 0x20000000 /* The primary has no access to data */
 
 struct p_twopc_reply {
-	uint32_t tid;  /* transaction identifier */
-	uint32_t initiator_node_id;  /* initiator of the transaction */
-	uint64_t reachable_nodes;
+	__be32 tid;  /* transaction identifier */
+	__be32 initiator_node_id;  /* initiator of the transaction */
+	__be64 reachable_nodes;
 
 	union {
 		struct { /* TWOPC_STATE_CHANGE */
-			uint64_t primary_nodes;
-			uint64_t weak_nodes;
+			__be64 primary_nodes;
+			__be64 weak_nodes;
 		};
 		struct { /* TWOPC_RESIZE */
-			uint64_t diskful_primary_nodes;
-			uint64_t max_possible_size;
+			__be64 diskful_primary_nodes;
+			__be64 max_possible_size;
 		};
 	};
 } __packed;
 
 struct p_drbd06_param {
-	uint64_t size;
-	uint32_t state;
-	uint32_t blksize;
-	uint32_t protocol;
-	uint32_t version;
-	uint32_t gen_cnt[5];
-	uint32_t bit_map_gen[5];
+	__be64 size;
+	__be32 state;
+	__be32 blksize;
+	__be32 protocol;
+	__be32 version;
+	__be32 gen_cnt[5];
+	__be32 bit_map_gen[5];
 } __packed;
 
 struct p_block_desc {
-	uint64_t sector;
-	uint32_t blksize;
-	uint32_t pad;	/* to multiple of 8 Byte */
+	__be64 sector;
+	__be32 blksize;
+	__be32 pad;	/* to multiple of 8 Byte */
 } __packed;
 
 /* Valid values for the encoding field.
@@ -701,49 +701,49 @@ struct p_compressed_bm {
 } __packed;
 
 struct p_delay_probe93 {
-	uint32_t seq_num; /* sequence number to match the two probe packets */
-	uint32_t offset;  /* usecs the probe got sent after the reference time point */
+	__be32 seq_num; /* sequence number to match the two probe packets */
+	__be32 offset;  /* usecs the probe got sent after the reference time point */
 } __packed;
 
 struct p_dagtag {
-	uint64_t dagtag;
+	__be64 dagtag;
 } __packed;
 
 struct p_peer_ack {
-	uint64_t mask;
-	uint64_t dagtag;
+	__be64 mask;
+	__be64 dagtag;
 } __packed;
 
 struct p_peer_block_desc {
-	uint64_t sector;
-	uint64_t mask;
-	uint32_t size;
-	uint32_t pad;	/* to multiple of 8 Byte */
+	__be64 sector;
+	__be64 mask;
+	__be32 size;
+	__be32 pad;	/* to multiple of 8 Byte */
 } __packed;
 
 struct p_peer_dagtag {
-	uint64_t dagtag;
-	uint32_t node_id;
+	__be64 dagtag;
+	__be32 node_id;
 } __packed;
 
 struct p_flush_requests {
-	uint64_t flush_sequence;
+	__be64 flush_sequence;
 } __packed;
 
 struct p_flush_forward {
-	uint64_t flush_sequence;
-	uint32_t initiator_node_id;
+	__be64 flush_sequence;
+	__be32 initiator_node_id;
 } __packed;
 
 struct p_flush_ack {
-	uint64_t flush_sequence;
-	uint32_t primary_node_id;
+	__be64 flush_sequence;
+	__be32 primary_node_id;
 } __packed;
 
 struct p_enable_replication {
        uint8_t enable;
        uint8_t _pad1;
-       uint16_t _pad2;
+       __be16 _pad2;
 } __packed;
 
 /*
