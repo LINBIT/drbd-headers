@@ -367,8 +367,9 @@ struct p_rs_req {
 #define DRBD_FF_WZEROES 8
 
 /* Supports synchronization of application and resync IO using data generation
- * tags (dagtags). See Documentation/application-resync-synchronization.rst for
- * details.
+ * tags (dagtags). See
+ * Documentation/admin-guide/blockdev/drbd/application-resync-synchronization.rst
+ * for details.
  */
 #define DRBD_FF_RESYNC_DAGTAG 16
 
